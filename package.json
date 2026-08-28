@@ -1,0 +1,47 @@
+{
+  "name": "racegap",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "private": true,
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "prebuild": "expo prebuild --clean",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "data:validate": "tsx tools/ingest/cli.ts validate",
+    "data:build": "tsx tools/ingest/cli.ts build",
+    "data:coverage": "tsx tools/ingest/cli.ts coverage",
+    "data:digitize": "tsx tools/ingest/cli.ts digitize",
+    "data:all": "npm run data:validate && npm run data:build && npm run data:coverage"
+  },
+  "dependencies": {
+    "expo": "~57.0.18",
+    "expo-haptics": "~57.0.2",
+    "expo-keep-awake": "~57.0.1",
+    "expo-screen-orientation": "~57.0.2",
+    "expo-splash-screen": "~57.0.8",
+    "expo-status-bar": "~57.0.1",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-gesture-handler": "~2.32.0",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-svg": "15.15.4",
+    "react-native-worklets": "0.10.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@types/jest": "^29.5.14",
+    "@types/react": "~19.2.2",
+    "babel-preset-expo": "^57.0.9",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.12",
+    "tsx": "^4.23.12",
+    "typescript": "~6.0.3"
+  }
+}

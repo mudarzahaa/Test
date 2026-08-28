@@ -1,0 +1,51 @@
+{
+  "_comment": [
+    "SCHEMA EXAMPLE ONLY - the numbers below are illustrative, not a measurement.",
+    "This file lives in tools/data/examples/ and is NOT read by the dataset builder.",
+    "To contribute a real run, copy this shape into tools/data/raw/ with genuine",
+    "digitized samples and a real source reference."
+  ],
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "id": "kmh-100-200/EXAMPLE-do-not-use",
+      "mode": "kmh-100-200",
+      "unit": "kmh",
+      "source": {
+        "id": "example/placeholder",
+        "kind": "dragy-graph",
+        "title": "Placeholder source reference - replace with the real shared graph",
+        "url": "https://example.invalid/replace-me",
+        "publishedDate": "2026-01-01",
+        "notes": "Illustrative only. A real submission must cite material a reviewer can open."
+      },
+      "extractionMethod": "dragy-graph-digitized",
+      "curatedBy": "example",
+      "curatedDate": "2026-01-01",
+      "vehicle": {
+        "description": "Illustrative mid-power saloon",
+        "drivetrain": "RWD",
+        "notes": "Vehicle description is context for reviewers; it is not used by the builder."
+      },
+      "samples": [
+        { "t": 0.00, "speed": 96.0 },
+        { "t": 0.42, "speed": 100.0 },
+        { "t": 1.40, "speed": 111.5 },
+        { "t": 2.40, "speed": 122.4 },
+        { "t": 3.40, "speed": 132.6 },
+        { "t": 4.40, "speed": 142.1 },
+        { "t": 5.40, "speed": 151.0 },
+        { "t": 6.40, "speed": 159.2 },
+        { "t": 7.40, "speed": 166.8 },
+        { "t": 8.40, "speed": 173.9 },
+        { "t": 9.40, "speed": 180.4 },
+        { "t": 10.40, "speed": 186.5 },
+        { "t": 11.40, "speed": 192.1 },
+        { "t": 12.40, "speed": 197.3 },
+        { "t": 13.10, "speed": 200.7 },
+        { "t": 13.60, "speed": 203.0 }
+      ],
+      "notes": "Window time is the interval between the interpolated 100 km/h and 200 km/h crossings, not the first and last sample."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "_comment": [
+    "SCHEMA EXAMPLE for `npm run data:digitize -- <export.txt> <spec.json> <out.json>`.",
+    "xAxis/yAxis are two calibration ticks read off the source graph's own axes.",
+    "On most digitizers the pixel origin is top-left, so the y-axis 'pixelA' (the",
+    "LOW speed tick) usually has the LARGER pixel value. The affine map handles",
+    "either orientation, so enter the pixels exactly as the digitizer reports them."
+  ],
+  "identity": {
+    "id": "kmh-100-200/EXAMPLE-graph-trace",
+    "mode": "kmh-100-200",
+    "unit": "kmh",
+    "source": {
+      "id": "example/placeholder-graph",
+      "kind": "dragy-graph",
+      "title": "Placeholder - replace with the real shared Dragy graph",
+      "url": "https://example.invalid/replace-me"
+    },
+    "curatedBy": "example",
+    "curatedDate": "2026-01-01"
+  },
+  "xAxis": { "pixelA": 120, "valueA": 0, "pixelB": 980, "valueB": 15 },
+  "yAxis": { "pixelA": 640, "valueA": 80, "pixelB": 90, "valueB": 220 }
+}
