@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "racegap",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0A0B0D",
+    "backgroundColor": "#06070C",
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -30,13 +30,22 @@
       "package": "com.racegap.app",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#0A0B0D",
+        "backgroundColor": "#06070C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": []
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "RaceGap",
+      "shortName": "RaceGap",
+      "backgroundColor": "#06070C",
+      "themeColor": "#06070C"
     },
     "experiments": {
       "typedRoutes": false
@@ -48,12 +57,13 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#0A0B0D",
+          "backgroundColor": "#06070C",
           "dark": {
-            "backgroundColor": "#0A0B0D"
+            "backgroundColor": "#06070C"
           }
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

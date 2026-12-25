@@ -14,7 +14,16 @@ Why this over the alternatives:
 | **React Native + Expo** | Chosen. One TypeScript codebase for both platforms; the physics engine is plain TypeScript so it is testable in Node with no simulator; Reanimated puts the per-frame transform work on the UI thread; EAS gives a release pipeline for both stores. |
 | Flutter | Equally capable, but the numeric core and its test suite would be Dart, and the brief explicitly prefers React Native + TypeScript absent a technical reason to deviate. There is none here. |
 | Native twice (Swift + Kotlin) | The physics would have to be written and verified twice — the exact duplication this app cannot afford, since the whole product is the correctness of one calculation. |
-| Web / Capacitor / PWA wrapper | Excluded by the brief, and a WebView cannot be relied on for a smooth 1× real-time race. |
+| Web / Capacitor / PWA wrapper | Not the original target, but an **Expo web target was added for Linux desktop** (see below). |
+
+A web target was later added so the app also runs on Linux desktops:
+`react-native-web` renders the same screens, while the race stage switches to a
+real-time **three.js/WebGL** scene (`src/ui/components/RaceView.web.tsx`,
+resolved by Metro on web) using a Blender-authored car model. The WebGL camera
+is orthographic with horizontal pixels-per-metre equal to `pixelsPerMeter` from
+`core/view/camera.ts`, and has no yaw — so screen-x stays a linear function of
+world metres for both lanes and the one-world-scale invariant is preserved
+exactly. Native builds keep the SVG/Reanimated `RaceView.tsx`.
 
 The app needs no network at runtime. Reference datasets are bundled JSON,
 imported statically, so the full library is resident before the first frame.

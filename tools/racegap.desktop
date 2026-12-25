@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RaceGap
+GenericName=Acceleration Gap Simulator
+Comment=Two cars, one interval — the real physical gap
+Exec=bash -c 'cd "$HOME/ai/RaceGap" && exec ./tools/run-linux.sh'
+Icon=/home/mudar/ai/RaceGap/assets/icon.png
+Terminal=false
+Categories=Sports;Education;
+StartupNotify=true

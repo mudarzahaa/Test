@@ -6,6 +6,7 @@
  */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { RaceResult, Snapshot } from '../../core/physics/race';
 import type { SpeedUnit } from '../../core/types';
 import {
@@ -23,6 +24,26 @@ interface Props {
   landscape: boolean;
 }
 
+/** Snapshot A uses the timing amber; Snapshot B gets the cool cyan accent. */
+const SNAPSHOT_ACCENTS = { A: colors.amber, B: colors.accent } as const;
+
+/** Adds an alpha channel to a #rgb / #rrggbb theme colour; passes other values through. */
+function withAlpha(hex: string, alpha: number): string {
+  const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return hex;
+  let h = match[1];
+  if (h.length === 3) {
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('');
+  }
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export function Results({ race, unit, landscape }: Props): React.ReactElement {
   const provenance = race.cars.A.provenance;
   const worstStatus =
@@ -34,9 +55,24 @@ export function Results({ race, unit, landscape }: Props): React.ReactElement {
 
   return (
     <View style={styles.root}>
-      <View style={styles.advantage}>
+      <LinearGradient
+        colors={[withAlpha(colors.amber, 0.17), colors.surface, colors.surface]}
+        locations={[0, 0.5, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.advantage}
+      >
+        <View pointerEvents="none" style={styles.advantageRail} />
+        <Text pointerEvents="none" style={styles.advantageWatermark}>
+          TIME
+        </Text>
         <Label>Time advantage</Label>
-        <Text style={styles.advantageValue}>
+        <Text
+          style={styles.advantageValue}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.55}
+        >
           {race.isTie ? '0.00 s — TIE' : formatTime(race.timeAdvantageSeconds)}
         </Text>
         <Text style={styles.advantageNote}>
@@ -44,7 +80,7 @@ export function Results({ race, unit, landscape }: Props): React.ReactElement {
             ? 'Identical entered times: both cars run the same trajectory.'
             : `${race.cars[race.fasterCarId].spec.name} completes the interval first.`}
         </Text>
-      </View>
+      </LinearGradient>
 
       <View style={[styles.snapshots, landscape && styles.snapshotsLandscape]}>
         <SnapshotCard
@@ -53,6 +89,8 @@ export function Results({ race, unit, landscape }: Props): React.ReactElement {
           unit={unit}
           title="Snapshot A"
           subtitle="Faster car reaches the ending speed"
+          accent={SNAPSHOT_ACCENTS.A}
+          landscape={landscape}
         />
         <SnapshotCard
           snapshot={race.snapshotB}
@@ -60,6 +98,8 @@ export function Results({ race, unit, landscape }: Props): React.ReactElement {
           unit={unit}
           title="Snapshot B"
           subtitle="Slower car reaches the ending speed"
+          accent={SNAPSHOT_ACCENTS.B}
+          landscape={landscape}
         />
       </View>
 
@@ -99,63 +139,103 @@ function SnapshotCard({
   unit,
   title,
   subtitle,
+  accent,
+  landscape,
 }: {
   snapshot: Snapshot;
   race: RaceResult;
   unit: SpeedUnit;
   title: string;
   subtitle: string;
+  accent: string;
+  landscape: boolean;
 }): React.ReactElement {
   const leader = snapshot.leaderId ? race.cars[snapshot.leaderId].spec : null;
   const subject = race.cars[snapshot.subjectCarId].spec;
 
   return (
-    <View style={styles.card}>
+    <LinearGradient
+      colors={[withAlpha(accent, 0.1), colors.surface, colors.surface]}
+      locations={[0, 0.42, 1]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[styles.card, landscape && styles.cardLandscape]}
+    >
+      <View pointerEvents="none" style={[styles.cardRail, { backgroundColor: accent }]} />
+
       <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>{title}</Text>
-        <Text style={styles.cardTime}>{formatTime(snapshot.atTimeSeconds)}</Text>
+        <View style={styles.cardTitleGroup}>
+          <Text style={styles.cardTitle}>{title}</Text>
+          <Text style={styles.cardSubtitle}>{subtitle}</Text>
+        </View>
+        <View style={styles.timePill}>
+          <Text style={styles.cardTime}>{formatTime(snapshot.atTimeSeconds)}</Text>
+        </View>
       </View>
-      <Text style={styles.cardSubtitle}>{subtitle}</Text>
 
-      <View style={styles.row}>
-        <Label>Leading</Label>
-        {leader ? (
-          <View style={styles.leaderRow}>
-            <View style={[styles.dot, { backgroundColor: leader.color }]} />
-            <Text style={[styles.rowValue, { color: leader.color }]} numberOfLines={1}>
-              {leader.name}
-            </Text>
+      <View style={styles.cardRows}>
+        <View style={styles.row}>
+          <View style={styles.rowLabel}>
+            <Label style={styles.rowLabelText}>Leading</Label>
           </View>
-        ) : (
-          <Text style={styles.rowValueMuted}>Level — tie</Text>
-        )}
-      </View>
+          {leader ? (
+            <View style={styles.leaderRow}>
+              <View
+                style={[
+                  styles.dot,
+                  {
+                    backgroundColor: leader.color,
+                    boxShadow: `0 0 8px ${withAlpha(leader.color, 0.85)}`,
+                  },
+                ]}
+              />
+              <Text
+                style={[styles.rowValue, styles.leaderName, { color: leader.color }]}
+                numberOfLines={1}
+              >
+                {leader.name}
+              </Text>
+            </View>
+          ) : (
+            <Text style={[styles.rowValue, styles.rowValueMuted]}>Level — tie</Text>
+          )}
+        </View>
 
-      <View style={styles.row}>
-        <Label>Distance gap</Label>
-        <Text style={styles.rowValue}>{formatDistance(snapshot.gapMeters)}</Text>
-      </View>
+        <View style={[styles.row, styles.rowDivider]}>
+          <View style={styles.rowLabel}>
+            <Label style={styles.rowLabelText}>Distance gap</Label>
+          </View>
+          <Text style={[styles.rowValue, styles.rowValueInline]}>
+            {formatDistance(snapshot.gapMeters)}
+          </Text>
+        </View>
 
-      <View style={styles.row}>
-        <Label>Gap in car lengths</Label>
-        <Text style={styles.rowValue}>
-          {formatCarLengths(snapshot.gapCarLengths)}
-          <Text style={styles.rowUnit}> × 4.7 m</Text>
-        </Text>
-      </View>
+        <View style={[styles.row, styles.rowDivider]}>
+          <View style={styles.rowLabel}>
+            <Label style={styles.rowLabelText}>Gap in car lengths</Label>
+          </View>
+          <Text style={[styles.rowValue, styles.rowValueInline]}>
+            {formatCarLengths(snapshot.gapCarLengths)}
+            <Text style={styles.rowUnit}> × 4.7 m</Text>
+          </Text>
+        </View>
 
-      <View style={styles.row}>
-        <Label>{`${subject.name} speed`}</Label>
-        <Text style={[styles.rowValue, { color: subject.color }]}>
-          {formatSpeed(snapshot.subjectSpeedMs, unit)}
-        </Text>
+        <View style={[styles.row, styles.rowDivider]}>
+          <View style={styles.rowLabel}>
+            <Label style={styles.rowLabelText}>{`${subject.name} speed`}</Label>
+          </View>
+          <Text style={[styles.rowValue, styles.rowValueInline, { color: subject.color }]}>
+            {formatSpeed(snapshot.subjectSpeedMs, unit)}
+          </Text>
+        </View>
+
         {snapshot.subjectSpeedExtrapolated && (
           <Text style={styles.extrapolatedNote}>
             Extrapolated beyond the ending speed at a fitted terminal acceleration.
           </Text>
         )}
       </View>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -165,20 +245,49 @@ const styles = StyleSheet.create({
   },
   advantage: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderLeftWidth: 3,
-    borderLeftColor: colors.amber,
+    borderColor: withAlpha(colors.amber, 0.3),
     padding: spacing.md,
+    paddingLeft: spacing.lg,
+    gap: 2,
+    overflow: 'hidden',
+  },
+  advantageRail: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3,
+    backgroundColor: colors.amber,
+    boxShadow: `0 0 16px ${withAlpha(colors.amber, 0.7)}`,
+  },
+  advantageWatermark: {
+    ...type.title,
+    position: 'absolute',
+    right: 14,
+    top: -18,
+    fontSize: 122,
+    lineHeight: 130,
+    letterSpacing: 6,
+    color: colors.amber,
+    opacity: 0.055,
   },
   advantageValue: {
     ...type.readout,
-    color: colors.text,
+    fontSize: 44,
+    lineHeight: 50,
+    color: colors.amber,
+    letterSpacing: -0.5,
+    textShadowColor: withAlpha(colors.amber, 0.4),
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 18,
+    marginTop: 2,
   },
   advantageNote: {
     ...type.caption,
     color: colors.textMuted,
+    lineHeight: 17,
     marginTop: 2,
   },
   snapshots: {
@@ -186,44 +295,95 @@ const styles = StyleSheet.create({
   },
   snapshotsLandscape: {
     flexDirection: 'row',
+    alignItems: 'stretch',
   },
   card: {
-    flex: 1,
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
+    paddingTop: spacing.md + 2,
     gap: spacing.sm,
+    overflow: 'hidden',
+  },
+  cardLandscape: {
+    flex: 1,
+    minWidth: 0,
+  },
+  cardRail: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+    opacity: 0.9,
   },
   cardHeader: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    alignItems: 'baseline',
+    gap: spacing.sm,
+  },
+  cardTitleGroup: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   cardTitle: {
-    ...type.body,
-    fontWeight: '700',
+    ...type.title,
+    fontSize: 15,
+    lineHeight: 20,
     color: colors.text,
-  },
-  cardTime: {
-    ...type.value,
-    color: colors.amber,
+    letterSpacing: 0.3,
   },
   cardSubtitle: {
     ...type.caption,
     color: colors.textMuted,
   },
+  timePill: {
+    borderWidth: 1,
+    borderColor: withAlpha(colors.amber, 0.35),
+    backgroundColor: withAlpha(colors.amber, 0.08),
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+  },
+  cardTime: {
+    ...type.readoutSmall,
+    fontSize: 14,
+    lineHeight: 18,
+    color: colors.amber,
+  },
+  cardRows: {
+    gap: 0,
+  },
   row: {
-    gap: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingVertical: 7,
+  },
+  rowDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  rowLabel: {
+    flexShrink: 1,
+  },
+  rowLabelText: {
+    marginBottom: 0,
   },
   rowValue: {
     ...type.value,
     color: colors.text,
-    fontWeight: '600',
+  },
+  rowValueInline: {
+    flexShrink: 0,
+    textAlign: 'right',
   },
   rowValueMuted: {
-    ...type.value,
     color: colors.textMuted,
   },
   rowUnit: {
@@ -233,7 +393,14 @@ const styles = StyleSheet.create({
   leaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     gap: spacing.xs,
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  leaderName: {
+    flexShrink: 1,
+    textAlign: 'right',
   },
   dot: {
     width: 8,
@@ -243,18 +410,30 @@ const styles = StyleSheet.create({
   extrapolatedNote: {
     ...type.micro,
     color: colors.amber,
-    marginTop: 2,
+    lineHeight: 14,
+    marginTop: spacing.xs,
+    borderLeftWidth: 2,
+    borderLeftColor: withAlpha(colors.amber, 0.55),
+    paddingLeft: spacing.sm,
   },
   footer: {
     gap: spacing.xs,
-    paddingTop: spacing.xs,
+    paddingTop: spacing.md,
+    marginTop: spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
   },
   footerNote: {
     ...type.caption,
     color: colors.textDim,
+    lineHeight: 17,
   },
   footerWarn: {
     ...type.caption,
     color: colors.amber,
+    lineHeight: 17,
+    borderLeftWidth: 2,
+    borderLeftColor: withAlpha(colors.amber, 0.55),
+    paddingLeft: spacing.sm,
   },
 });
